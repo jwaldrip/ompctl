@@ -69,11 +69,9 @@ jobs:
         shell: stoop sh {0}
         run: bun run --cwd packages/app build:web
       - name: Unit and integration tests
-        # Redis is external to this step; without a state probe it must always run.
-        shell: stoop sh {0}
+        # Stoop changes modal-insets results: https://github.com/jwaldrip/stoop/issues/439
         env:
           OMPD_TEST_REDIS_URL: redis://127.0.0.1:6379
-          STOOP_FULL: "1" # Redis state is not fingerprinted.
         run: bun run test
       # Guards the scrubbed history. Runs on every PR because a single careless
       # paste into any file would reintroduce what a history rewrite removed, and

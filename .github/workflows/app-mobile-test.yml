@@ -44,14 +44,14 @@ jobs:
       - uses: jwaldrip/stoop@fa95fd8daf56ee4ce8a46ba8b9eb71eb43e8dfa3 # v0.17.1
         with:
           scope: app-js
-      - name: Typecheck + unit/component tests
-        # Installed dependencies are untracked; https://github.com/jwaldrip/stoop/issues/427 tracks the shell probe.
+      - name: Typecheck
         env:
-          STOOP_FULL: "1"
+          STOOP_FULL: "1" # Installed dependencies are untracked; see stoop issue 427.
         shell: stoop sh {0}
-        run: |
-          bun run typecheck
-          bun test
+        run: bun run typecheck
+      - name: Unit/component tests
+        # Wrapped bun test changes modal-insets results: https://github.com/jwaldrip/stoop/issues/439
+        run: bun test
 
   android-unit:
     name: Android unit tests
