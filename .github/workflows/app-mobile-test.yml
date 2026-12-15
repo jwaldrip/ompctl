@@ -50,7 +50,9 @@ jobs:
         shell: stoop sh {0}
         run: bun run typecheck
       - name: Unit/component tests
-        # Wrapped bun test changes modal-insets results: https://github.com/jwaldrip/stoop/issues/439
+        env:
+          STOOP_FULL: "1" # Installed dependencies are untracked; see stoop issue 427.
+        shell: stoop sh {0}
         run: bun test
 
   android-unit:
