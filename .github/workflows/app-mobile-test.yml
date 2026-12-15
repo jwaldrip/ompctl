@@ -143,12 +143,13 @@ jobs:
           scope: android-instrumentation
       - name: Instrumentation smoke on emulator
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          STOOP_FULL: "1" # The emulator's state is outside the traced checkout.
         with:
           api-level: 34
           arch: x86_64
           profile: pixel_6
           working-directory: packages/app
-          # The emulator is external to the command; without a state probe it runs each time.
           script: stoop run -- bash ./scripts/android-instrumentation-test.sh
 
   android-apks:
