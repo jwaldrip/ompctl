@@ -44,8 +44,10 @@ jobs:
         with:
           scope: app-js
       - name: Typecheck + unit/component tests
-        # Installed dependencies are untracked; the workspace lockfile identifies them.
-        shell: stoop sh --probe 'git hash-object ../../bun.lock' {0}
+        # Installed dependencies are untracked; run until the shell can pass a lockfile probe.
+        env:
+          STOOP_FULL: "1"
+        shell: stoop sh {0}
         run: |
           bun run typecheck
           bun test
@@ -81,9 +83,13 @@ jobs:
         with:
           scope: android-unit
       - name: JVM unit tests
+        env:
+          STOOP_FULL: "1" # Gradle and workspace dependencies are untracked.
         shell: stoop sh {0}
         run: bun run test:android:unit
       - name: Prove package-identity test can fail
+        env:
+          STOOP_FULL: "1" # This reads Gradle-generated files outside the traced inputs.
         shell: stoop sh {0}
         # Invert the assertion temporarily via a one-shot gradle property is hard;
         # instead run a tiny companion check that the test class is on the classpath

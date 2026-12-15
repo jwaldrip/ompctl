@@ -56,12 +56,16 @@ jobs:
         with:
           scope: verify
       - name: Typecheck and lint every workspace
-        # Installed dependencies are untracked; the lockfile identifies them.
-        shell: stoop sh --probe 'git hash-object bun.lock' {0}
+        # Installed dependencies are untracked; run until the shell can pass a lockfile probe.
+        env:
+          STOOP_FULL: "1"
+        shell: stoop sh {0}
         run: bun run check
       - name: Build web portal
-        # Installed dependencies are untracked; the lockfile identifies them.
-        shell: stoop sh --probe 'git hash-object bun.lock' {0}
+        # Installed dependencies are untracked; run until the shell can pass a lockfile probe.
+        env:
+          STOOP_FULL: "1"
+        shell: stoop sh {0}
         run: bun run --cwd packages/app build:web
       - name: Unit and integration tests
         # Redis is external to this step; without a state probe it must always run.
@@ -128,6 +132,8 @@ jobs:
         with:
           scope: compiled-mcp
       - name: Build the CLI and drive its MCP surface over raw stdio
+        env:
+          STOOP_FULL: "1" # The build consumes untracked installed dependencies.
         shell: stoop sh {0}
         run: |
           bun run build:cli
