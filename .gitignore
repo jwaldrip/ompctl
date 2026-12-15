@@ -1,3 +1,4 @@
+# CI control for unmodified Verify workflow.
 # Dependencies
 node_modules
 .npm/
