@@ -30,7 +30,8 @@ jobs:
     name: App JS/TS tests
     runs-on: ubuntu-22.04
     timeout-minutes: 20
-    # No id-token: GCP admits PR identities. Unattested recording: https://github.com/jwaldrip/stoop/issues/426
+    # No id-token: GCP admits PR identities; retirement is tracked in https://github.com/jwaldrip/ompctl/pull/235.
+    # Unattested recording: https://github.com/jwaldrip/stoop/issues/426
     defaults:
       run:
         working-directory: packages/app
@@ -44,7 +45,7 @@ jobs:
         with:
           scope: app-js
       - name: Typecheck + unit/component tests
-        # Installed dependencies are untracked; run until the shell can pass a lockfile probe.
+        # Installed dependencies are untracked; https://github.com/jwaldrip/stoop/issues/427 tracks the shell probe.
         env:
           STOOP_FULL: "1"
         shell: stoop sh {0}
@@ -56,7 +57,8 @@ jobs:
     name: Android unit tests
     runs-on: ubuntu-22.04
     timeout-minutes: 40
-    # No id-token: GCP admits PR identities. Unattested recording: https://github.com/jwaldrip/stoop/issues/426
+    # No id-token: GCP admits PR identities; retirement is tracked in https://github.com/jwaldrip/ompctl/pull/235.
+    # Unattested recording: https://github.com/jwaldrip/stoop/issues/426
     defaults:
       run:
         working-directory: packages/app
@@ -107,7 +109,8 @@ jobs:
     name: Android emulator instrumentation
     runs-on: ubuntu-22.04
     timeout-minutes: 45
-    # No id-token: GCP admits PR identities. Unattested recording: https://github.com/jwaldrip/stoop/issues/426
+    # No id-token: GCP admits PR identities; retirement is tracked in https://github.com/jwaldrip/ompctl/pull/235.
+    # Unattested recording: https://github.com/jwaldrip/stoop/issues/426
     defaults:
       run:
         working-directory: packages/app
@@ -152,7 +155,8 @@ jobs:
     name: Android APKs for real devices
     runs-on: ubuntu-22.04
     timeout-minutes: 45
-    # No id-token: GCP admits PR identities. Unattested recording: https://github.com/jwaldrip/stoop/issues/426
+    # No id-token: GCP admits PR identities; retirement is tracked in https://github.com/jwaldrip/ompctl/pull/235.
+    # Unattested recording: https://github.com/jwaldrip/stoop/issues/426
     defaults:
       run:
         working-directory: packages/app
@@ -214,7 +218,8 @@ jobs:
     name: iOS simulator UI smoke (${{ matrix.family }})
     runs-on: macos-15
     timeout-minutes: 60
-    # No id-token: GCP admits PR identities. Unattested recording: https://github.com/jwaldrip/stoop/issues/426
+    # No id-token: GCP admits PR identities; retirement is tracked in https://github.com/jwaldrip/ompctl/pull/235.
+    # Unattested recording: https://github.com/jwaldrip/stoop/issues/426
     strategy:
       fail-fast: false
       matrix:

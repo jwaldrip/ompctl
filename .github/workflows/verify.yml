@@ -21,7 +21,8 @@ jobs:
     name: Typecheck + tests
     runs-on: ubuntu-22.04
     timeout-minutes: 25
-    # No id-token: GCP admits PR identities. Unattested recording: https://github.com/jwaldrip/stoop/issues/426
+    # No id-token: GCP admits PR identities; retirement is tracked in https://github.com/jwaldrip/ompctl/pull/235.
+    # Unattested recording: https://github.com/jwaldrip/stoop/issues/426
     # The hub's redis-backed backplane is the part that can only work or fail
     # for real against a real redis, so its tests are skipped rather than run
     # against the memory implementation when none is named. `hub-deploy.yml`
@@ -56,13 +57,13 @@ jobs:
         with:
           scope: verify
       - name: Typecheck and lint every workspace
-        # Installed dependencies are untracked; run until the shell can pass a lockfile probe.
+        # Installed dependencies are untracked; https://github.com/jwaldrip/stoop/issues/427 tracks the shell probe.
         env:
           STOOP_FULL: "1"
         shell: stoop sh {0}
         run: bun run check
       - name: Build web portal
-        # Installed dependencies are untracked; run until the shell can pass a lockfile probe.
+        # Installed dependencies are untracked; https://github.com/jwaldrip/stoop/issues/427 tracks the shell probe.
         env:
           STOOP_FULL: "1"
         shell: stoop sh {0}
@@ -115,7 +116,8 @@ jobs:
     name: MCP round trip against the compiled binary
     runs-on: macos-15
     timeout-minutes: 20
-    # No id-token: GCP admits PR identities. Unattested recording: https://github.com/jwaldrip/stoop/issues/426
+    # No id-token: GCP admits PR identities; retirement is tracked in https://github.com/jwaldrip/ompctl/pull/235.
+    # Unattested recording: https://github.com/jwaldrip/stoop/issues/426
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
