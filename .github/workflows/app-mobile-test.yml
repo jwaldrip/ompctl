@@ -254,7 +254,8 @@ jobs:
           pod install
       - uses: jwaldrip/stoop@3ee92eb59799621effc4717461ef85944ed4af78 # v0.17.0
         with:
-          scope: ios-sim
+          # iPhone and iPad jobs run concurrently and need separate cache keys.
+          scope: ios-sim-${{ matrix.family }}
           matrix: ${{ toJSON(matrix) }}
       - name: Simulator smoke (LaunchSmokeUITests only)
         env:
