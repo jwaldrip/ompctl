@@ -30,9 +30,7 @@ jobs:
     name: App JS/TS tests
     runs-on: ubuntu-22.04
     timeout-minutes: 20
-    env:
-      # The GCP provider admits PR identities; do not publish unattested passes.
-      ACTIONS_CACHE_MODE: read
+    # No id-token: GCP admits PR identities. Unattested recording: https://github.com/jwaldrip/stoop/issues/426
     defaults:
       run:
         working-directory: packages/app
@@ -46,7 +44,8 @@ jobs:
         with:
           scope: app-js
       - name: Typecheck + unit/component tests
-        shell: stoop sh {0}
+        # Installed dependencies are untracked; the workspace lockfile identifies them.
+        shell: stoop sh --probe 'git hash-object ../../bun.lock' {0}
         run: |
           bun run typecheck
           bun test
@@ -55,9 +54,7 @@ jobs:
     name: Android unit tests
     runs-on: ubuntu-22.04
     timeout-minutes: 40
-    env:
-      # The GCP provider admits PR identities; do not publish unattested passes.
-      ACTIONS_CACHE_MODE: read
+    # No id-token: GCP admits PR identities. Unattested recording: https://github.com/jwaldrip/stoop/issues/426
     defaults:
       run:
         working-directory: packages/app
@@ -104,9 +101,7 @@ jobs:
     name: Android emulator instrumentation
     runs-on: ubuntu-22.04
     timeout-minutes: 45
-    env:
-      # The GCP provider admits PR identities; do not publish unattested passes.
-      ACTIONS_CACHE_MODE: read
+    # No id-token: GCP admits PR identities. Unattested recording: https://github.com/jwaldrip/stoop/issues/426
     defaults:
       run:
         working-directory: packages/app
@@ -151,9 +146,7 @@ jobs:
     name: Android APKs for real devices
     runs-on: ubuntu-22.04
     timeout-minutes: 45
-    env:
-      # The GCP provider admits PR identities; do not publish unattested passes.
-      ACTIONS_CACHE_MODE: read
+    # No id-token: GCP admits PR identities. Unattested recording: https://github.com/jwaldrip/stoop/issues/426
     defaults:
       run:
         working-directory: packages/app
@@ -185,6 +178,8 @@ jobs:
         with:
           scope: android-apks
       - name: Assemble app and instrumentation APKs
+        env:
+          STOOP_FULL: "1" # The next step uploads the generated APKs.
         shell: stoop sh {0}
         run: |
           cd android
@@ -213,9 +208,7 @@ jobs:
     name: iOS simulator UI smoke (${{ matrix.family }})
     runs-on: macos-15
     timeout-minutes: 60
-    env:
-      # The GCP provider admits PR identities; do not publish unattested passes.
-      ACTIONS_CACHE_MODE: read
+    # No id-token: GCP admits PR identities. Unattested recording: https://github.com/jwaldrip/stoop/issues/426
     strategy:
       fail-fast: false
       matrix:
@@ -252,5 +245,7 @@ jobs:
           scope: ios-sim
           matrix: ${{ toJSON(matrix) }}
       - name: Simulator smoke (LaunchSmokeUITests only)
+        env:
+          STOOP_FULL: "1" # Simulator state is outside the checkout.
         shell: stoop sh {0}
         run: bun run test:ios:sim -- ${{ matrix.family }}
