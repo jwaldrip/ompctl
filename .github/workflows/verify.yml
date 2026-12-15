@@ -21,6 +21,9 @@ jobs:
     name: Typecheck + tests
     runs-on: ubuntu-22.04
     timeout-minutes: 25
+    env:
+      # The GCP provider admits PR identities, so this job must not publish unattested passes.
+      ACTIONS_CACHE_MODE: read
     # The hub's redis-backed backplane is the part that can only work or fail
     # for real against a real redis, so its tests are skipped rather than run
     # against the memory implementation when none is named. `hub-deploy.yml`
@@ -51,11 +54,18 @@ jobs:
       # failure this repository has already shipped once, when a dependency was
       # edited by hand and the lockfile was left behind.
       - run: bun install --frozen-lockfile
+      - uses: jwaldrip/stoop@3ee92eb59799621effc4717461ef85944ed4af78 # v0.17.0
+        with:
+          scope: verify
       - name: Typecheck and lint every workspace
+        shell: stoop sh {0}
         run: bun run check
       - name: Build web portal
+        shell: stoop sh {0}
         run: bun run --cwd packages/app build:web
       - name: Unit and integration tests
+        # Redis is external to this step; without a state probe stoop executes it every time.
+        shell: stoop sh {0}
         env:
           OMPD_TEST_REDIS_URL: redis://127.0.0.1:6379
         run: bun run test
@@ -75,6 +85,8 @@ jobs:
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         env:
           OMPCTL_PROVENANCE_TERMS: ${{ secrets.OMPCTL_PROVENANCE_TERMS }}
+        # The history and secret input must be observed; stoop will refuse unsafe reuse.
+        shell: stoop sh {0}
         run: bun run check:provenance
 
   # Separate job, and on macOS on purpose. The compiled `ompd` cannot start a
@@ -97,6 +109,9 @@ jobs:
     name: MCP round trip against the compiled binary
     runs-on: macos-15
     timeout-minutes: 20
+    env:
+      # The GCP provider admits PR identities, so this job cannot publish unattested passes.
+      ACTIONS_CACHE_MODE: read
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
@@ -109,7 +124,11 @@ jobs:
       # compiled artifact: `--compile` dropping a dependency, the seven-tool MCP
       # surface changing, and a stray stdout write corrupting the stdio framing
       # are all invisible to a suite that runs from source.
+      - uses: jwaldrip/stoop@3ee92eb59799621effc4717461ef85944ed4af78 # v0.17.0
+        with:
+          scope: compiled-mcp
       - name: Build the CLI and drive its MCP surface over raw stdio
+        shell: stoop sh {0}
         run: |
           bun run build:cli
           bun run check:mcp
