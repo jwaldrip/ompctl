@@ -11,25 +11,14 @@
 
 import "./rnw.ts";
 
-import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
-import { act, type ComponentProps, createContext, type JSX, type ReactNode } from "react";
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import { act, type ComponentProps, type JSX } from "react";
 import { createRoot } from "react-dom/client";
-import { resetWindowSize, setWindowSize } from "./rnw.ts";
+import { resetSafeAreaInsets, resetWindowSize, setSafeAreaInsets, setWindowSize } from "./rnw.ts";
 
-// Known insets, set before SafeScreen is imported so the module sees them.
-// The shape mirrors ./rnw.ts's mock rather than stubbing two exports: this
-// file also stands alone, and @react-navigation/elements links named exports
-// (initialWindowMetrics among them) from this module at load time.
 const INSETS = { top: 47, right: 0, bottom: 34, left: 0 };
-const FRAME = { x: 0, y: 0, width: 390, height: 844 };
-mock.module("react-native-safe-area-context", () => ({
-  SafeAreaProvider: ({ children }: { children?: ReactNode }) => children ?? null,
-  SafeAreaView: ({ children }: { children?: ReactNode }) => children ?? null,
-  SafeAreaInsetsContext: createContext(INSETS),
-  SafeAreaFrameContext: createContext(FRAME),
-  initialWindowMetrics: { frame: FRAME, insets: INSETS },
-  useSafeAreaInsets: () => INSETS,
-}));
+beforeEach(() => setSafeAreaInsets(INSETS));
+afterEach(resetSafeAreaInsets);
 
 const { StyleSheet, Text } = await import("react-native");
 const { SafeScreen } = await import("../src/design/SafeScreen.tsx");
