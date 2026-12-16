@@ -6,7 +6,7 @@ A control plane for [OMP](https://github.com/can1357/oh-my-pi) coding agents. A 
 
 [ompctl.ai](https://ompctl.ai)
 
-[![Net CI time saved in this repository over the last 30 days](https://metrics.stoop.build/b/c3k4ezsqzsrey6lvfdbiaxkfpz.svg)](https://stoop.build/docs/privacy.html#totals)
+[![Net CI time saved in this repository over the last 30 days](https://metrics.stoop.build/b/c3k4ezsqzsrey6lvfdbiaxkfpz.svg)](https://metrics.stoop.build/r/c3k4ezsqzsrey6lvfdbiaxkfpz)
 
 ---
 
