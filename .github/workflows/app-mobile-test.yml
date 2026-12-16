@@ -41,7 +41,7 @@ jobs:
         with:
           bun-version: "1.3.14"
       - run: bun install --frozen-lockfile
-      - uses: jwaldrip/stoop@a1d92c30808106ded53e4ab19465766fa5f3d659 # v0.18.0
+      - uses: jwaldrip/stoop@v0
         with:
           scope: app-js
       - name: Typecheck
@@ -83,7 +83,7 @@ jobs:
         with:
           bun-version: "1.3.14"
       - run: bun install --frozen-lockfile
-      - uses: jwaldrip/stoop@a1d92c30808106ded53e4ab19465766fa5f3d659 # v0.18.0
+      - uses: jwaldrip/stoop@v0
         with:
           scope: android-unit
       - name: JVM unit tests
@@ -140,7 +140,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - uses: jwaldrip/stoop@a1d92c30808106ded53e4ab19465766fa5f3d659 # v0.18.0
+      - uses: jwaldrip/stoop@v0
         with:
           scope: android-instrumentation
       - name: Instrumentation smoke on emulator
@@ -187,7 +187,7 @@ jobs:
         with:
           bun-version: "1.3.14"
       - run: bun install --frozen-lockfile
-      - uses: jwaldrip/stoop@a1d92c30808106ded53e4ab19465766fa5f3d659 # v0.18.0
+      - uses: jwaldrip/stoop@v0
         with:
           scope: android-apks
       - name: Assemble app and instrumentation APKs
@@ -254,7 +254,7 @@ jobs:
         run: |
           cd ios
           pod install
-      - uses: jwaldrip/stoop@a1d92c30808106ded53e4ab19465766fa5f3d659 # v0.18.0
+      - uses: jwaldrip/stoop@v0
         with:
           # iPhone and iPad jobs run concurrently and need separate cache keys.
           scope: ios-sim-${{ matrix.family }}
