@@ -53,7 +53,7 @@ jobs:
       # failure this repository has already shipped once, when a dependency was
       # edited by hand and the lockfile was left behind.
       - run: bun install --frozen-lockfile
-      - uses: jwaldrip/stoop@fa95fd8daf56ee4ce8a46ba8b9eb71eb43e8dfa3 # v0.17.1
+      - uses: jwaldrip/stoop@a1d92c30808106ded53e4ab19465766fa5f3d659 # v0.18.0
         with:
           scope: verify
       - name: Typecheck and lint every workspace
@@ -130,7 +130,7 @@ jobs:
       # compiled artifact: `--compile` dropping a dependency, the seven-tool MCP
       # surface changing, and a stray stdout write corrupting the stdio framing
       # are all invisible to a suite that runs from source.
-      - uses: jwaldrip/stoop@fa95fd8daf56ee4ce8a46ba8b9eb71eb43e8dfa3 # v0.17.1
+      - uses: jwaldrip/stoop@a1d92c30808106ded53e4ab19465766fa5f3d659 # v0.18.0
         with:
           scope: compiled-mcp
       - name: Build the CLI and drive its MCP surface over raw stdio
