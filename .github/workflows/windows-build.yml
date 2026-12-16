@@ -20,6 +20,8 @@ on:
 permissions:
   contents: read
 
+# Windows checks remain unwrapped: stoop has no Windows release binary.
+# Source builds and SMB have additional limitations: https://github.com/jwaldrip/stoop/issues/320
 jobs:
   build:
     name: Build React Native Windows app

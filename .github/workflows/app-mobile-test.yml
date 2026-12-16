@@ -30,6 +30,8 @@ jobs:
     name: App JS/TS tests
     runs-on: ubuntu-22.04
     timeout-minutes: 20
+    # No id-token: GCP admits PR identities; retirement is tracked in https://github.com/jwaldrip/ompctl/pull/235.
+    # Unattested recording: https://github.com/jwaldrip/stoop/issues/426
     defaults:
       run:
         working-directory: packages/app
@@ -39,15 +41,26 @@ jobs:
         with:
           bun-version: "1.3.14"
       - run: bun install --frozen-lockfile
-      - name: Typecheck + unit/component tests
-        run: |
-          bun run typecheck
-          bun test
+      - uses: jwaldrip/stoop@fa95fd8daf56ee4ce8a46ba8b9eb71eb43e8dfa3 # v0.17.1
+        with:
+          scope: app-js
+      - name: Typecheck
+        env:
+          STOOP_FULL: "1" # Installed dependencies are untracked; see stoop issue 427.
+        shell: stoop sh {0}
+        run: bun run typecheck
+      - name: Unit/component tests
+        env:
+          STOOP_FULL: "1" # Installed dependencies are untracked; see stoop issue 427.
+        shell: stoop sh {0}
+        run: bun test
 
   android-unit:
     name: Android unit tests
     runs-on: ubuntu-22.04
     timeout-minutes: 40
+    # No id-token: GCP admits PR identities; retirement is tracked in https://github.com/jwaldrip/ompctl/pull/235.
+    # Unattested recording: https://github.com/jwaldrip/stoop/issues/426
     defaults:
       run:
         working-directory: packages/app
@@ -70,9 +83,18 @@ jobs:
         with:
           bun-version: "1.3.14"
       - run: bun install --frozen-lockfile
+      - uses: jwaldrip/stoop@fa95fd8daf56ee4ce8a46ba8b9eb71eb43e8dfa3 # v0.17.1
+        with:
+          scope: android-unit
       - name: JVM unit tests
+        env:
+          STOOP_FULL: "1" # Gradle and workspace dependencies are untracked.
+        shell: stoop sh {0}
         run: bun run test:android:unit
       - name: Prove package-identity test can fail
+        env:
+          STOOP_FULL: "1" # This reads Gradle-generated files outside the traced inputs.
+        shell: stoop sh {0}
         # Invert the assertion temporarily via a one-shot gradle property is hard;
         # instead run a tiny companion check that the test class is on the classpath
         # and that APPLICATION_ID is the store id (identity/product.json's
@@ -89,6 +111,8 @@ jobs:
     name: Android emulator instrumentation
     runs-on: ubuntu-22.04
     timeout-minutes: 45
+    # No id-token: GCP admits PR identities; retirement is tracked in https://github.com/jwaldrip/ompctl/pull/235.
+    # Unattested recording: https://github.com/jwaldrip/stoop/issues/426
     defaults:
       run:
         working-directory: packages/app
@@ -116,19 +140,26 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      - uses: jwaldrip/stoop@fa95fd8daf56ee4ce8a46ba8b9eb71eb43e8dfa3 # v0.17.1
+        with:
+          scope: android-instrumentation
       - name: Instrumentation smoke on emulator
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          STOOP_FULL: "1" # The emulator's state is outside the traced checkout.
         with:
           api-level: 34
           arch: x86_64
           profile: pixel_6
           working-directory: packages/app
-          script: bash ./scripts/android-instrumentation-test.sh
+          script: stoop run -- bash ./scripts/android-instrumentation-test.sh
 
   android-apks:
     name: Android APKs for real devices
     runs-on: ubuntu-22.04
     timeout-minutes: 45
+    # No id-token: GCP admits PR identities; retirement is tracked in https://github.com/jwaldrip/ompctl/pull/235.
+    # Unattested recording: https://github.com/jwaldrip/stoop/issues/426
     defaults:
       run:
         working-directory: packages/app
@@ -156,7 +187,13 @@ jobs:
         with:
           bun-version: "1.3.14"
       - run: bun install --frozen-lockfile
+      - uses: jwaldrip/stoop@fa95fd8daf56ee4ce8a46ba8b9eb71eb43e8dfa3 # v0.17.1
+        with:
+          scope: android-apks
       - name: Assemble app and instrumentation APKs
+        env:
+          STOOP_FULL: "1" # The next step uploads the generated APKs.
+        shell: stoop sh {0}
         run: |
           cd android
           ./gradlew :app:assembleDebug :app:assembleAndroidTest -DtestBuildType=debug --console=plain
@@ -184,6 +221,8 @@ jobs:
     name: iOS simulator UI smoke (${{ matrix.family }})
     runs-on: macos-15
     timeout-minutes: 60
+    # No id-token: GCP admits PR identities; retirement is tracked in https://github.com/jwaldrip/ompctl/pull/235.
+    # Unattested recording: https://github.com/jwaldrip/stoop/issues/426
     strategy:
       fail-fast: false
       matrix:
@@ -215,5 +254,13 @@ jobs:
         run: |
           cd ios
           pod install
+      - uses: jwaldrip/stoop@fa95fd8daf56ee4ce8a46ba8b9eb71eb43e8dfa3 # v0.17.1
+        with:
+          # iPhone and iPad jobs run concurrently and need separate cache keys.
+          scope: ios-sim-${{ matrix.family }}
+          matrix: ${{ toJSON(matrix) }}
       - name: Simulator smoke (LaunchSmokeUITests only)
+        env:
+          STOOP_FULL: "1" # Simulator state is outside the checkout.
+        shell: stoop sh {0}
         run: bun run test:ios:sim -- ${{ matrix.family }}
